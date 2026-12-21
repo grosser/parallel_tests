@@ -10,6 +10,8 @@ only add here if you are working on a PR
 
 ### Fixed
 
+- Treat test folder names containing glob characters such as `[id]` literally during test discovery.
+
 ## 5.9.0 - 2026-10-31
 
 ### Fixed
