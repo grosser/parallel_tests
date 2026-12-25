@@ -10,6 +10,10 @@ only add here if you are working on a PR
 
 ### Fixed
 
+## 5.10.0 - 2026-12-24
+
+### Fixed
+
 - Fix ruby code injection via test file names in `parallel_test` (GHSA-g4p8-x73g-cww2)
 - Treat test folder names containing glob characters such as `[id]` literally during test discovery.
 
