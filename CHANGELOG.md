@@ -10,6 +10,8 @@ only add here if you are working on a PR
 
 ### Fixed
 
+- Fix ruby code injection via test file names in `parallel_test` (GHSA-g4p8-x73g-cww2)
+
 ## 5.9.0 - 2026-10-31
 
 ### Fixed

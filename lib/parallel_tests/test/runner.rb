@@ -27,8 +27,7 @@ module ParallelTests
         end
 
         def run_tests(test_files, process_number, num_processes, options)
-          require_list = test_files.map { |file| file.gsub(" ", "\\ ") }.join(" ")
-          execute_command(build_command(require_list, options), process_number, num_processes, options)
+          execute_command(build_command(test_files, options), process_number, num_processes, options)
         end
 
         # ignores other commands runner noise
@@ -179,11 +178,13 @@ module ParallelTests
 
         # load all test files, to be overwritten by other runners
         def build_test_command(file_list, options)
+          # dump produces escaped ruby string literals, so file names cannot inject code
+          require_list = file_list.map(&:dump).join(", ")
           [
             *executable,
             '-Itest', # adding ./test directory to the load path for compatibility to common setups
             '-e',
-            "%w[#{file_list}].each { |f| require %{./\#{f}} }", # using %w to keep things readable
+            "[#{require_list}].each { |f| require \"./\#{f}\" }",
             '--',
             *options[:test_options]
           ]
