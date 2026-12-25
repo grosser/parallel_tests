@@ -267,6 +267,12 @@ describe ParallelTests::Test::Runner do
       end
     end
 
+    it "treats brackets in the selected folder name literally" do
+      with_files(['[id]/show_test.rb', 'i/other_test.rb']) do |root|
+        expect(call(["#{root}/[id]"])).to eq(["#{root}/[id]/show_test.rb"])
+      end
+    end
+
     it "finds test files nested in symlinked folders" do
       with_files(['a/a_test.rb', 'b/b_test.rb']) do |root|
         File.symlink("#{root}/a", "#{root}/b/link")

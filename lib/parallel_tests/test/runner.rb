@@ -283,7 +283,7 @@ module ParallelTests
             # http://stackoverflow.com/questions/357754/can-i-traverse-symlinked-directories-in-ruby-with-a-glob
             "**{,/*/**}/*"
           end
-          Dir[File.join(folder, pattern)].uniq.sort
+          Dir.glob(pattern, base: folder).uniq.sort.map { |path| File.join(folder, path) }
         end
 
         def remove_command_arguments(command, *args)
