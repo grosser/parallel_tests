@@ -27,9 +27,17 @@ describe ParallelTests::Test::Runner do
 
     it "uses options" do
       expect(ParallelTests::Test::Runner).to receive(:execute_command) do |a, _, _, _d|
-        expect(a).to eq(["ruby", "-Itest", "-e", "%w[xxx].each { |f| require %{./\#{f}} }", "--", "-v"])
+        expect(a).to eq(["ruby", "-Itest", "-e", "[\"xxx\"].each { |f| require \"./\#{f}\" }", "--", "-v"])
       end
       call(['xxx'], 1, 22, test_options: '-v')
+    end
+
+    it "does not allow code injection via file names" do
+      expect(ParallelTests::Test::Runner).to receive(:execute_command) do |a, _, _, _d|
+        files = eval(a[3][/\A(\[.*\])\.each/, 1]) # rubocop:disable Security/Eval
+        expect(files).to eq(["x];`id`;%w[x_spec.rb", "a b_spec.rb"])
+      end
+      call(["x];`id`;%w[x_spec.rb", "a b_spec.rb"], 1, 22, {})
     end
 
     it "returns the output" do

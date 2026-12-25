@@ -414,7 +414,7 @@ describe 'CLI', retry: (Gem.win_platform? ? 3 : 1) do
     write "test/xxx_test.rb", 'puts "Test output: YES"'
     result = run_tests(["test"], processes: 2, type: 'test', add: ['--verbose'])
     expect(result).to include "Test output: YES"
-    expect(result).to include "\\[test/xxx_test.rb\\]"
+    expect(result).to include "test/xxx_test.rb"
     expect(result).not_to include Dir.pwd
   end
 
