@@ -135,6 +135,21 @@ Rspec: Add to your `.rspec_parallel` (or `.rspec`), but can also be used via `--
     --format progress
     --format ParallelTests::RSpec::RuntimeLogger --out tmp/parallel_runtime_rspec.log
 
+#### Discovering specs outside `spec/`
+
+ParallelTests finds and groups spec files before starting RSpec. An RSpec
+`config.pattern` can change discovery when running `rspec` directly.
+For `parallel_rspec`, pass additional directories or let the shell expand
+a glob into paths:
+
+```sh
+bundle exec parallel_rspec -n 2 spec ../customers/acme/spec
+bundle exec parallel_rspec -n 2 spec ../customers/*/spec
+```
+
+With no paths, ParallelTests looks under `spec/`. Use its `--pattern` option
+to filter the paths it discovers with a regular expression.
+
 ### Minitest
 
 Add to your `test_helper.rb`:
