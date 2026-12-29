@@ -56,7 +56,8 @@ module ParallelTests
             test_models += feature.rules.flat_map(&:tests) if feature.respond_to?(:rules) # cuke_modeler >= 3.2 supports rules
             test_models.each do |test|
               # It's a scenario, we add it to the scenario_line_logger
-              scenario_line_logger.visit_feature_element(document.path, test, feature_tags, line_numbers: test_lines)
+              inherited_tags = feature_tags | test.applied_tags.map(&:name) # cuke_modeler >= 3.9 supports tags on rules
+              scenario_line_logger.visit_feature_element(document.path, test, inherited_tags, line_numbers: test_lines)
             end
           end
 

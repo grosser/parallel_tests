@@ -277,4 +277,49 @@ describe ParallelTests::Cucumber::Scenarios do
       ]
     end
   end
+
+  context 'with tagged Rules' do # cuke_modeler >=3.9
+    let(:feature_file) do
+      Tempfile.new('grouper.feature').tap do |feature|
+        feature.write <<-EOS
+        @colours
+        Feature: Grouping by scenario
+
+          Scenario: First
+            Given I do nothing
+
+          @red
+          Rule:
+            Scenario: Second
+              Given I do nothing
+
+            @blue
+            Scenario Outline: Third
+              Given I do nothing
+            Examples:
+              | param   |
+              | value 1 |
+        EOS
+        feature.rewind
+      end
+    end
+
+    it 'applies the tags of a rule to its scenarios' do
+      scenarios = ParallelTests::Cucumber::Scenarios.all([feature_file.path], test_options: ["-t", "@red"])
+      expect(scenarios).to eq ["#{feature_file.path}:9", "#{feature_file.path}:17"]
+    end
+
+    it 'combines the tags of feature, rule and scenario' do
+      scenarios = ParallelTests::Cucumber::Scenarios.all(
+        [feature_file.path],
+        test_options: ["-t", "@colours and @red and @blue"]
+      )
+      expect(scenarios).to eq ["#{feature_file.path}:17"]
+    end
+
+    it 'ignores scenarios of a rule with an ignored tag' do
+      scenarios = ParallelTests::Cucumber::Scenarios.all([feature_file.path], ignore_tag_pattern: "@red")
+      expect(scenarios).to eq ["#{feature_file.path}:4"]
+    end
+  end
 end
