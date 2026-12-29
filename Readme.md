@@ -37,21 +37,6 @@ test:
 ### Copy development schema into all test databases (repeat after migrations)
     rake parallel:prepare
 
-### Prepare worker databases without reseeding existing data
-
-To use Rails' `db:prepare` for each worker, run it through `parallel:rake`.
-For two workers:
-
-```sh
-bundle exec rake "parallel:rake[db:prepare,2]"
-```
-
-Rails prepares missing databases and runs pending migrations on existing ones.
-For a single database per worker, it runs seeds during initial setup. The command
-uses the same test environment and `TEST_ENV_NUMBER` suffixes as the parallel
-test tasks. In a Rails engine with namespaced tasks, use
-`parallel:rake[app:db:prepare,2]` if the task is exposed as `app:db:prepare`.
-
 ### Run!
     rake parallel:test              # Minitest
     rake parallel:spec              # RSpec
@@ -95,6 +80,21 @@ rake "parallel:rake[my:custom:task,2]"
 
 ### Setup environment from scratch (create db and loads schema, useful for CI)
     rake parallel:setup
+
+### Prepare worker databases without reseeding existing data
+
+To use Rails' `db:prepare` for each worker, run it through `parallel:rake`.
+For two workers:
+
+```sh
+bundle exec rake "parallel:rake[db:prepare,2]"
+```
+
+Rails prepares missing databases and runs pending migrations on existing ones.
+For a single database per worker, it runs seeds during initial setup. The command
+uses the same test environment and `TEST_ENV_NUMBER` suffixes as the parallel
+test tasks. In a Rails engine with namespaced tasks, use
+`parallel:rake[app:db:prepare,2]` if the task is exposed as `app:db:prepare`.
 
 ### Drop all test databases
     rake parallel:drop
