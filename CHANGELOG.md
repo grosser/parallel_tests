@@ -10,6 +10,10 @@ only add here if you are working on a PR
 
 ### Fixed
 
+## 5.11.0 - 2026-12-28
+
+### Fixed
+
 - Respect tags on a cucumber `Rule` when using `--group-by scenarios`
 
 ## 5.10.0 - 2026-12-24
