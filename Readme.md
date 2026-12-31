@@ -65,21 +65,6 @@ Test by pattern with Regex (e.g. use one integration server per subfolder / see 
 
     Took 29.925333 seconds
 
-### Run tests from additional directories
-
-ParallelTests discovers files before it starts the test runner. RSpec's
-`config.pattern` and a `Rake::TestTask` with a custom `pattern` control file
-discovery when invoked directly. To include those paths in a parallel run,
-pass the directories to ParallelTests or use a glob expanded by the shell.
-
-```sh
-bundle exec parallel_rspec -n 2 spec ../customers/*/spec
-bundle exec parallel_test -n 2 test ../customers/*/test
-```
-
-With no paths, `parallel_rspec` looks in `spec/` and `parallel_test` looks in
-`test/`. Use `--pattern` to filter discovered paths with a regular expression.
-
 ### Run an arbitrary task in parallel
 ```Bash
 RAILS_ENV=test parallel_test -e "rake my:custom:task"
@@ -99,7 +84,6 @@ rake "parallel:rake[my:custom:task,2]"
 ### Drop all test databases
     rake parallel:drop
     rake parallel:drop:<database> # for multi-db setup
-
 
 Running setup or teardown once
 ===================
@@ -387,6 +371,15 @@ TIPS
  - Rails vs `ArgumentError: secret_key_base`: use `config.secret_key_base = Random.hex(64)`, see [rails issue](https://github.com/rails/rails/issues/53661)
 
 Contribute your own gotchas to the [Wiki](https://github.com/grosser/parallel_tests/wiki) or even better open a PR :)
+
+#### Run tests from non-standard directories
+
+ParallelTests does not read RSpec's `config.pattern` or `Rake::TestTask` with a custom `pattern`,
+so pass uncommon files manually or for example for rspec set them in `.rspec_parallel`
+
+```sh
+bundle exec parallel_rspec -n 2 spec ../customers/*/spec
+```
 
 Authors
 ====
