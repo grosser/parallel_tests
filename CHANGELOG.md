@@ -10,6 +10,8 @@ only add here if you are working on a PR
 
 ### Fixed
 
+- Keep Cucumber failure and runtime logs from earlier workers and batches, including failures in the last scenario.
+
 ## 5.11.0 - 2026-12-28
 
 ### Fixed

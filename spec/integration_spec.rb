@@ -540,7 +540,6 @@ describe 'CLI', retry: (Gem.win_platform? ? 3 : 1) do
     before do
       write "features/steps/a.rb", "
         Given('I print TEST_ENV_NUMBER'){ puts \"YOUR TEST ENV IS \#{ENV['TEST_ENV_NUMBER']}!\" }
-        And('I sleep a bit'){ sleep 0.5 }
         And('I pass'){ true }
         And('I fail'){ fail }
       "
@@ -572,11 +571,27 @@ describe 'CLI', retry: (Gem.win_platform? ? 3 : 1) do
       log = "tmp/parallel_runtime_cucumber.log"
       write(log, "x")
       2.times do |i|
-        # needs sleep so that runtime loggers dont overwrite each other initially
-        write "features/good#{i}.feature", "Feature: xxx\n  Scenario: xxx\n    Given I print TEST_ENV_NUMBER\n    And I sleep a bit"
+        write "features/good#{i}.feature", "Feature: xxx\n  Scenario: xxx\n    Given I print TEST_ENV_NUMBER"
       end
       run_tests ["features"], type: "cucumber"
       expect(read(log).gsub(/\.\d+/, '').split("\n")).to match_array(["features/good0.feature:0", "features/good1.feature:0"])
+    end
+
+    it "keeps failures and runtimes from earlier Cucumber batches" do
+      failures = "tmp/rerun.log"
+      runtimes = "tmp/parallel_runtime_cucumber.log"
+      write failures, "stale.feature:1 "
+      write runtimes, "stale.feature:1\n"
+      2.times do |i|
+        write "features/fail#{i}.feature", "Feature: xxx\n  Scenario: xxx\n    Given I fail"
+      end
+
+      # Make the next formatter start after the first process has exited.
+      args = ["--test-file-limit", "1", "--test-options", "--format ParallelTests::Cucumber::FailuresLogger --out #{failures}"]
+      run_tests ["features"], type: "cucumber", processes: 1, add: args, fail: true
+
+      expect(read(failures).split).to match_array(["features/fail0.feature:2", "features/fail1.feature:2"])
+      expect(read(runtimes).lines.map { |line| line.split(':').first }).to match_array(["features/fail0.feature", "features/fail1.feature"])
     end
 
     it "runs each feature once when there are more processes then features (issue #89)" do

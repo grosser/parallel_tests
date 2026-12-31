@@ -2,6 +2,7 @@
 require "parallel"
 require "parallel_tests/railtie" if defined? Rails::Railtie
 require "rbconfig"
+require "tmpdir"
 
 module ParallelTests
   WINDOWS = (RbConfig::CONFIG['host_os'] =~ /cygwin|mswin|mingw|bccwin|wince|emx/)
@@ -36,8 +37,10 @@ module ParallelTests
     end
 
     def with_pid_file
-      Tempfile.open('parallel_tests-pidfile') do |f|
-        ENV['PARALLEL_PID_FILE'] = f.path
+      # Keep the pid file and any worker-created log registry scoped to this run.
+      Dir.mktmpdir('parallel_tests') do |dir|
+        ENV['PARALLEL_PID_FILE'] = File.join(dir, 'pids')
+        File.write(pid_file_path, '')
         # Pids object should be created before threads will start adding pids to it
         # Otherwise we would have to use Mutex to prevent creation of several instances
         @pids = pids
