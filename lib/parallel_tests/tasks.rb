@@ -195,7 +195,7 @@ namespace :parallel do
     end
   end
 
-  desc "Update test databases by dumping and loading --> parallel:prepare[num_cpus]"
+  desc "Update test databases by re-loading the schema --> parallel:prepare[num_cpus]"
   task(:prepare, [:count]) do |_, args|
     ParallelTests::Tasks.check_for_pending_migrations
 
@@ -208,7 +208,7 @@ namespace :parallel do
 
       Rake::Task["parallel:load_#{type}"].invoke(args[:count])
     else
-      # slow: dump and load in in serial
+      # slow: dump and load in every worker
       args = args.to_hash.merge(non_parallel: true) # normal merge returns nil
       task_name = Rake::Task.task_defined?('db:test:prepare') ? 'db:test:prepare' : 'app:db:test:prepare'
       ParallelTests::Tasks.run_in_parallel([$0, task_name], args)
