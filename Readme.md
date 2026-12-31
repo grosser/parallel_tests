@@ -65,6 +65,21 @@ Test by pattern with Regex (e.g. use one integration server per subfolder / see 
 
     Took 29.925333 seconds
 
+### Run tests from additional directories
+
+ParallelTests discovers files before it starts the test runner. RSpec's
+`config.pattern` and a `Rake::TestTask` with a custom `pattern` control file
+discovery when invoked directly. To include those paths in a parallel run,
+pass the directories to ParallelTests or use a glob expanded by the shell.
+
+```sh
+bundle exec parallel_rspec -n 2 spec ../customers/*/spec
+bundle exec parallel_test -n 2 test ../customers/*/test
+```
+
+With no paths, `parallel_rspec` looks in `spec/` and `parallel_test` looks in
+`test/`. Use `--pattern` to filter discovered paths with a regular expression.
+
 ### Run an arbitrary task in parallel
 ```Bash
 RAILS_ENV=test parallel_test -e "rake my:custom:task"
