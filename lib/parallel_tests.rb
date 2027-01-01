@@ -84,10 +84,12 @@ module ParallelTests
     end
 
     def last_process?
+      # The first process gets a blank TEST_ENV_NUMBER (unless --first-is-1),
+      # so blank means process 1 here, as in first_process?.
       current_process_number = ENV['TEST_ENV_NUMBER']
+      current_process_number = '1' if current_process_number.nil? || current_process_number.empty?
       total_processes = ENV['PARALLEL_TEST_GROUPS']
-      return true if current_process_number.nil? && total_processes.nil?
-      current_process_number = '1' if current_process_number.nil?
+      total_processes = '1' if total_processes.nil? || total_processes.empty?
       current_process_number == total_processes
     end
 
