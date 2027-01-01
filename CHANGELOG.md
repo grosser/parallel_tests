@@ -10,6 +10,8 @@ only add here if you are working on a PR
 
 ### Fixed
 
+- `ParallelTests.last_process?` now returns true for the single group of a `-n 1` run, where the first (and only) process has a blank `TEST_ENV_NUMBER` and `PARALLEL_TEST_GROUPS` is `"1"`
+
 ## 5.11.0 - 2026-12-28
 
 ### Fixed

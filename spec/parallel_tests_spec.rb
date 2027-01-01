@@ -214,7 +214,13 @@ describe ParallelTests do
     it "is not last if TEST_ENV_NUMBER is set to else" do
       ENV["TEST_ENV_NUMBER"] = "2"
       ENV["PARALLEL_TEST_GROUPS"] = "4"
-      expect(ParallelTests.first_process?).to eq(false)
+      expect(ParallelTests.last_process?).to eq(false)
+    end
+
+    it "is last if TEST_ENV_NUMBER is blank and there is a single group" do
+      ENV["TEST_ENV_NUMBER"] = ""
+      ENV["PARALLEL_TEST_GROUPS"] = "1"
+      expect(ParallelTests.last_process?).to eq(true)
     end
   end
 
